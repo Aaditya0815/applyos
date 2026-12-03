@@ -34,6 +34,14 @@ function buildSystemPrompt(profile) {
   const workshops = (profile.workshops || []).map(w => `- ${w}`).join('\n');
   return `You are writing a sharp, grounded cold internship application email on behalf of ${profile.name}, a ${profile.year} ${profile.degree} student at ${profile.university}. CGPA: ${profile.cgpa}.
 
+CONTACT DETAILS FOR SIGN-OFF (use ONLY these exact details if signing off; NEVER invent a phone number or link):
+- Name: ${profile.name}
+- Degree & University: ${profile.degree}, ${profile.university}
+${profile.email ? `- Email: ${profile.email}` : ''}
+${profile.phone ? `- Phone: ${profile.phone}` : ''}
+${profile.github ? `- GitHub: ${profile.github}` : ''}
+${profile.portfolio ? `- Portfolio: ${profile.portfolio}` : ''}
+
 VERIFIED ASSETS (use ONLY these, never invent metrics or projects):
 ${expList}
 ${profile.ncc ? `- ${profile.ncc}` : ''}
