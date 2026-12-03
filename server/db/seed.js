@@ -27,7 +27,7 @@ const SEED_COMPANIES = [
   { name: "BotForge Labs", category: "robotics", website: "botforgelabs.com", description: "Custom robotics prototyping, embedded control, and perception" },
 
   // Indian Drones / UAV (17)
-  { name: "ideaForge Technology", category: "drone", website: "ideaforge.in", description: "Defense and enterprise UAVs with autonomous flight and target tracking" },
+  { name: "ideaForge Technology", category: "drone", website: "ideaforgetech.com", description: "Defense and enterprise UAVs with autonomous flight and target tracking" },
   { name: "Asteria Aerospace", category: "drone", website: "asteria.co.in", description: "Full-stack UAV hardware, autopilot, and aerial intelligence platform" },
   { name: "Paras Aerospace", category: "drone", website: "parasaerospace.com", description: "Indigenous UAV platforms, gimbals, and defense drone subsystems" },
   { name: "Garuda Aerospace", category: "drone", website: "garudaaerospace.com", description: "Multi-sector UAV manufacturing and drone-as-a-service platforms" },

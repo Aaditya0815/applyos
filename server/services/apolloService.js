@@ -220,11 +220,19 @@ export async function searchHunterContacts(companyId) {
   if (!domain) return null;
 
   const res = await axios.get('https://api.hunter.io/v2/domain-search', {
-    params: { domain, api_key: apiKey, limit: 5 },
+    params: { domain, api_key: apiKey, limit: 10 },
     timeout: 10000
   });
 
   const emails = res.data?.data?.emails || [];
+  const rolePriority = (pos = '', dept = '') => {
+    const t = `${pos} ${dept}`.toLowerCase();
+    if (/r&d|research|robotics|embedded|autonom|engineering|cto|vp eng|head of eng|founder|co-founder/.test(t)) return 3;
+    if (/hr|human resource|talent|recruit|people|campus|intern/.test(t)) return 2;
+    if (/sales|marketing|account|business dev/.test(t)) return 0;
+    return 1;
+  };
+
   const parsed = emails
     .filter(e => isValidContactEmail(e.value))
     .map(e => ({
@@ -234,8 +242,11 @@ export async function searchHunterContacts(companyId) {
       linkedin_url: e.linkedin || '',
       confidence_score: Math.min(95, e.confidence || 70),
       verified: (e.verification?.status === 'valid' || e.confidence >= 85) ? 1 : 0,
-      source: 'hunter'
-    }));
+      source: 'hunter',
+      _prio: rolePriority(e.position, e.department)
+    }))
+    .sort((a, b) => (b._prio - a._prio) || (b.confidence_score - a.confidence_score))
+    .map(({ _prio, ...rest }) => rest);
 
   const stored = storeContacts(companyId, parsed.slice(0, 3));
   return { contactsFound: parsed.length, contactsStored: stored.length, contacts: stored, method: 'hunter' };
