@@ -20,7 +20,7 @@ export function getActiveAIProvider() {
     return { provider: configured, model: modelOverride };
   }
 
-  if (hasKey(process.env.GEMINI_API_KEY)) return { provider: 'gemini', model: modelOverride || 'gemini-2.5-flash' };
+  if (hasKey(process.env.GEMINI_API_KEY)) return { provider: 'gemini', model: modelOverride || 'gemini-3.5-flash-lite' };
   if (hasKey(process.env.GROQ_API_KEY)) return { provider: 'groq', model: modelOverride || 'llama-3.3-70b-versatile' };
   if (hasKey(process.env.ANTHROPIC_API_KEY)) return { provider: 'anthropic', model: modelOverride || 'claude-sonnet-4-20250514' };
   if (hasKey(process.env.OPENAI_API_KEY)) return { provider: 'openai', model: modelOverride || 'gpt-4o-mini' };
@@ -76,19 +76,28 @@ async function callLLM({ provider, model, systemPrompt, userPrompt, maxTokens = 
   if (provider === 'gemini') {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey || apiKey === 'your_key_here') throw new Error('Gemini API key not configured');
-    const m = model || 'gemini-2.5-flash';
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: systemPrompt }] },
-        contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-        generationConfig: { temperature: 0.7, maxOutputTokens: maxTokens, responseMimeType: 'application/json' }
-      })
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error?.message || `Gemini HTTP ${res.status}`);
-    return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const candidates = model
+      ? [model]
+      : ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-2.5-flash'];
+    let lastError = null;
+    for (const m of candidates) {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+          generationConfig: { temperature: 0.7, maxOutputTokens: maxTokens, responseMimeType: 'application/json' }
+        })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      }
+      lastError = data.error?.message || `Gemini HTTP ${res.status}`;
+      if (!/no longer available|not found|deprecated/i.test(lastError)) break;
+    }
+    throw new Error(lastError || 'Gemini request failed');
   }
 
   if (provider === 'groq' || provider === 'openai' || provider === 'ollama') {

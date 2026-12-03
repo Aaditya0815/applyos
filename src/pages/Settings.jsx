@@ -246,7 +246,7 @@ export default function Settings() {
           </div>
           <div>
             <label className="text-xs text-[var(--color-text-muted)] mb-1 block">Model Override (optional)</label>
-            <input placeholder="e.g. gemini-2.5-flash, llama-3.3-70b-versatile" value={aiModel} onChange={e => setAiModel(e.target.value)} />
+            <input placeholder="e.g. gemini-3.5-flash-lite, llama-3.3-70b-versatile" value={aiModel} onChange={e => setAiModel(e.target.value)} />
           </div>
           <div>
             <label className="text-xs text-[var(--color-text-muted)] mb-1 block">
