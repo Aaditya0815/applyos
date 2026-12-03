@@ -1,5 +1,7 @@
 # ApplyOS v2 — Local-First Internship Discovery & Cold Outreach Workbench
 
+![CI](https://github.com/Aaditya0815/applyos/actions/workflows/ci.yml/badge.svg)
+
 A full-stack internship pipeline built with **React 19**, **Tailwind CSS v4**, **Node.js / Express**, and **SQLite (`better-sqlite3`)**. Works **100% out of the box with zero paid API keys**, and optionally plugs into **Google Gemini**, **Groq**, **Anthropic Claude**, **OpenAI / OpenRouter**, **Local Ollama**, **Apollo.io / Hunter.io**, and **Gmail SMTP / OAuth2**.
 
 ---
