@@ -44,6 +44,20 @@ export function startScheduler() {
     }
   });
 
+  // Check Gmail IMAP for replies every 6 hours (only when SMTP/App Password is configured)
+  cron.schedule('0 */6 * * *', async () => {
+    if (!process.env.SMTP_USER || !process.env.SMTP_PASS) return;
+    try {
+      const { checkGmailReplies } = await import('./replyDetectorService.js');
+      const result = await checkGmailReplies();
+      if (result.repliesFound > 0) {
+        console.log(`[SCHEDULER] Auto-detected ${result.repliesFound} recruiter replies!`);
+      }
+    } catch (err) {
+      console.error(`[SCHEDULER] Reply check failed:`, err.message);
+    }
+  });
+
   schedulerStarted = true;
-  console.log('📅 Scheduler started: scrape every 48h, follow-up check daily');
+  console.log('📅 Scheduler started: scrape every 48h, follow-up check daily, IMAP reply check every 6h');
 }

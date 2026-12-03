@@ -82,7 +82,19 @@ const SEED_COMPANIES = [
   { name: "Rocket Lab", category: "aerospace", website: "rocketlabusa.com", description: "Electron/Neutron launch vehicles, satellite avionics, and GNC", ats_provider: "greenhouse", ats_slug: "rocketlab" },
   { name: "Relativity Space", category: "aerospace", website: "relativityspace.com", description: "3D-printed orbital rockets, propulsion, and flight software", ats_provider: "greenhouse", ats_slug: "relativity" },
   { name: "Scale AI", category: "ai_software", website: "scale.com", description: "AI data infrastructure, defense AI evaluation, and ML engineering", ats_provider: "greenhouse", ats_slug: "scaleai" },
-  { name: "Anthropic", category: "ai_software", website: "anthropic.com", description: "AI safety research, frontier LLMs, and distributed ML systems", ats_provider: "greenhouse", ats_slug: "anthropic" }
+  { name: "Anthropic", category: "ai_software", website: "anthropic.com", description: "AI safety research, frontier LLMs, and distributed ML systems", ats_provider: "greenhouse", ats_slug: "anthropic" },
+
+  // Premier Indian Robotics, Autonomy & AI Research Labs (10)
+  { name: "IISc RBCCPS (Robert Bosch Centre for Cyber-Physical Systems)", category: "research_lab", website: "cps.iisc.ac.in", description: "Autonomous robotics, drone swarms, cyber-physical systems, and embedded AI research at IISc Bengaluru" },
+  { name: "IIIT Hyderabad — Robotics Research Center (RRC)", category: "research_lab", website: "robotics.iiit.ac.in", description: "SLAM, multi-robot navigation, autonomous driving perception, and manipulation research" },
+  { name: "IIT Delhi — Robotics & Mechatronics Lab", category: "research_lab", website: "home.iitd.ac.in", description: "Mechanism design, mobile robotics, legged locomotion, and control systems research" },
+  { name: "IIT Bombay — Autonomous Ground & Aerial Robotics Labs", category: "research_lab", website: "iitb.ac.in", description: "Autonomous UAVs, ROS 2 perception, control theory, and defense robotics research" },
+  { name: "IIT Kanpur — Autonomous Systems & UAV Lab", category: "research_lab", website: "iitk.ac.in", description: "Flight dynamics, autonomous drones, GNC, and vision-based navigation research" },
+  { name: "IIT Madras — RBCDSAI & Robotics", category: "research_lab", website: "rbcdsai.iitm.ac.in", description: "Applied ML, reinforcement learning, industrial AI, and autonomous systems research" },
+  { name: "IIT Kharagpur — Centre of Excellence in Robotics", category: "research_lab", website: "iitkgp.ac.in", description: "Autonomous mobile robots, embedded vision, and mechatronic systems" },
+  { name: "IIT Ropar — Reconfigurable Robotics Lab", category: "research_lab", website: "iitrpr.ac.in", description: "Reconfigurable robots, kinematics, SERB-funded manipulator and mechanism design" },
+  { name: "DRDO R&DE(E) Pune", category: "research_lab", website: "drdo.gov.in", description: "Research & Development Establishment (Engineers) — defense robotics, UGVs, and autonomous systems" },
+  { name: "ISRO — Space Applications Centre (SAC)", category: "research_lab", website: "sac.gov.in", description: "Satellite payload electronics, onboard signal/image processing, and aerospace sensors" }
 ];
 
 export function seedDatabase() {

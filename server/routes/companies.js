@@ -128,6 +128,106 @@ router.get('/:id', (req, res) => {
   }
 });
 
+// POST /api/companies/import-csv — Bulk import companies (and optional contact emails) from CSV
+router.post('/import-csv', (req, res) => {
+  try {
+    const { csvText } = req.body;
+    if (!csvText || typeof csvText !== 'string') {
+      return res.status(400).json({ error: 'csvText is required' });
+    }
+
+    const lines = csvText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if (lines.length === 0) return res.status(400).json({ error: 'CSV is empty' });
+
+    const parseRow = (line) => {
+      const cells = [];
+      let cur = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+        else if (ch === '"') { inQuotes = !inQuotes; }
+        else if (ch === ',' && !inQuotes) { cells.push(cur.trim()); cur = ''; }
+        else { cur += ch; }
+      }
+      cells.push(cur.trim());
+      return cells;
+    };
+
+    const firstRow = parseRow(lines[0]).map(h => h.toLowerCase().replace(/[^a-z0-9_]/g, ''));
+    const hasHeader = firstRow.includes('name') || firstRow.includes('company') || firstRow.includes('website');
+    const headers = hasHeader ? firstRow : ['name', 'category', 'website', 'description', 'email', 'ats_provider', 'ats_slug'];
+    const dataLines = hasHeader ? lines.slice(1) : lines;
+
+    const validCategories = new Set(['robotics', 'drone', 'defence', 'aerospace', 'ai_software', 'research_lab']);
+    const insertCo = db.prepare(
+      'INSERT INTO companies (name, category, website, description, ats_provider, ats_slug) VALUES (?, ?, ?, ?, ?, ?)'
+    );
+    const insertContact = db.prepare(
+      'INSERT INTO contacts (company_id, name, title, email, confidence_score, source) VALUES (?, ?, ?, ?, 90, ?)'
+    );
+
+    let imported = 0;
+    let skipped = 0;
+    let contactsAdded = 0;
+
+    const tx = db.transaction(() => {
+      for (const line of dataLines) {
+        const cols = parseRow(line);
+        const get = (...keys) => {
+          for (const k of keys) {
+            const idx = headers.indexOf(k);
+            if (idx !== -1 && cols[idx]) return cols[idx].trim();
+          }
+          return '';
+        };
+
+        const name = get('name', 'company', 'companyname', 'lab');
+        if (!name) { skipped++; continue; }
+
+        const rawCat = (get('category', 'sector', 'type') || 'robotics').toLowerCase().replace(/[\s/-]+/g, '_');
+        const category = validCategories.has(rawCat) ? rawCat : 'robotics';
+        const website = get('website', 'domain', 'url').replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/.*$/, '');
+        const description = get('description', 'focus', 'notes') || null;
+        const atsProvider = get('ats_provider', 'ats') || null;
+        const atsSlug = get('ats_slug', 'slug') || null;
+        const email = get('email', 'contact_email', 'contactemail').toLowerCase();
+        const contactName = get('contact_name', 'contactname', 'professor', 'person') || null;
+
+        let existing = db.prepare('SELECT id FROM companies WHERE lower(name) = ?').get(name.toLowerCase());
+        let companyId;
+        if (existing) {
+          companyId = existing.id;
+          skipped++;
+        } else {
+          const r = insertCo.run(name, category, website, description, atsProvider, atsSlug);
+          companyId = r.lastInsertRowid;
+          imported++;
+        }
+
+        if (email && email.includes('@')) {
+          const existingCt = db.prepare('SELECT id FROM contacts WHERE company_id = ? AND lower(email) = ?').get(companyId, email);
+          if (!existingCt) {
+            insertContact.run(companyId, contactName, 'Imported Contact', email, 'csv_import');
+            contactsAdded++;
+          }
+        }
+      }
+    });
+
+    tx();
+    res.status(201).json({
+      success: true,
+      imported,
+      skipped,
+      contactsAdded,
+      message: `Imported ${imported} companies${contactsAdded ? ` and ${contactsAdded} contacts` : ''}${skipped ? ` (${skipped} duplicates skipped)` : ''}.`
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // POST /api/companies — Add new company
 router.post('/', (req, res) => {
   try {

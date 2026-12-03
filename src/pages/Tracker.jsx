@@ -23,6 +23,7 @@ export default function Tracker() {
   const [followUpDraft, setFollowUpDraft] = useState(null);
   const [generatingFU, setGeneratingFU] = useState(false);
   const [sendingFU, setSendingFU] = useState(false);
+  const [checkingReplies, setCheckingReplies] = useState(false);
   const [showNewModal, setShowNewModal] = useState(false);
   const [newApp, setNewApp] = useState({ company_id: '', status: 'not_started', notes: '' });
   const navigate = useNavigate();
@@ -149,6 +150,24 @@ export default function Tracker() {
     }
   }
 
+  async function checkReplies() {
+    setCheckingReplies(true);
+    try {
+      const res = await fetch('/api/applications/check-replies', { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) {
+        addToast(data.error || 'Reply check failed', 'error');
+      } else {
+        addToast(data.message, data.repliesFound > 0 ? 'success' : 'info');
+        if (data.repliesFound > 0) fetchApplications();
+      }
+    } catch {
+      addToast('Failed to check Gmail replies', 'error');
+    } finally {
+      setCheckingReplies(false);
+    }
+  }
+
   async function exportCSV() {
     try {
       const res = await fetch('/api/applications/export', { method: 'POST' });
@@ -220,6 +239,9 @@ export default function Tracker() {
               List
             </button>
           </div>
+          <button className="btn btn-secondary btn-sm" onClick={checkReplies} disabled={checkingReplies}>
+            {checkingReplies ? 'Scanning Inbox...' : 'Check Gmail Replies'}
+          </button>
           <button className="btn btn-secondary btn-sm" onClick={exportCSV}>Export CSV</button>
           <button className="btn btn-primary btn-sm" onClick={() => setShowNewModal(true)}>+ Track Application</button>
         </div>

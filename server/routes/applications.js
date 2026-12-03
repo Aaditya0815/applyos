@@ -1,7 +1,18 @@
 import { Router } from 'express';
 import db from '../db/database.js';
+import { checkGmailReplies } from '../services/replyDetectorService.js';
 
 const router = Router();
+
+// POST /api/applications/check-replies — Scan Gmail IMAP for recruiter replies
+router.post('/check-replies', async (req, res) => {
+  try {
+    const result = await checkGmailReplies();
+    res.json(result);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
 
 // GET /api/applications — List all applications
 router.get('/', (req, res) => {

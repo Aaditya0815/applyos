@@ -9,6 +9,7 @@ const CATEGORY_OPTIONS = [
   { value: 'defence', label: 'Defence' },
   { value: 'aerospace', label: 'Aerospace' },
   { value: 'ai_software', label: 'AI / Software' },
+  { value: 'research_lab', label: 'Research Labs (IIT/IISc/DRDO)' },
 ];
 
 export default function Companies() {
@@ -20,6 +21,9 @@ export default function Companies() {
   const [miningId, setMiningId] = useState(null);
   const [batchStatus, setBatchStatus] = useState(null);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [showCsvModal, setShowCsvModal] = useState(false);
+  const [csvText, setCsvText] = useState('name,category,website,description,email\n');
+  const [importingCsv, setImportingCsv] = useState(false);
   const [contactModalCompany, setContactModalCompany] = useState(null);
   const [newContact, setNewContact] = useState({ name: '', title: '', email: '', linkedin_url: '' });
   const [newCompany, setNewCompany] = useState({
@@ -145,6 +149,29 @@ export default function Companies() {
     }
   }
 
+  async function importCsv() {
+    if (!csvText.trim()) return;
+    setImportingCsv(true);
+    try {
+      const res = await fetch('/api/companies/import-csv', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ csvText })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        addToast(data.message, 'success');
+        setShowCsvModal(false);
+        setCsvText('name,category,website,description,email\n');
+        fetchCompanies();
+      } else {
+        addToast(data.error || 'CSV import failed', 'error');
+      }
+    } finally {
+      setImportingCsv(false);
+    }
+  }
+
   async function deleteCompany(id, name) {
     if (!window.confirm(`Remove ${name} from your target list?`)) return;
     await fetch(`/api/companies/${id}`, { method: 'DELETE' });
@@ -202,6 +229,7 @@ export default function Companies() {
           ) : (
             <button className="btn btn-secondary btn-sm" onClick={mineBatch}>Mine Next 15 Contacts</button>
           )}
+          <button className="btn btn-secondary btn-sm" onClick={() => setShowCsvModal(true)}>Import CSV</button>
           <button className="btn btn-primary btn-sm" onClick={() => setShowAddModal(true)}>+ Add Company</button>
         </div>
       </div>
@@ -395,6 +423,50 @@ export default function Companies() {
               <button className="btn btn-primary btn-sm w-full" onClick={addManualContact} disabled={!newContact.email.trim()}>
                 + Save Contact
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Bulk CSV Import Modal */}
+      {showCsvModal && (
+        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4" onClick={() => setShowCsvModal(false)}>
+          <div className="glass rounded-2xl p-6 w-full max-w-xl space-y-4" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-xl font-bold">Bulk Import Companies / Labs (CSV)</h2>
+                <p className="text-xs text-[var(--color-text-muted)]">
+                  Columns: <code>name,category,website,description,email,ats_provider,ats_slug</code>
+                </p>
+              </div>
+              <button className="btn btn-ghost btn-sm" onClick={() => setShowCsvModal(false)}>✕</button>
+            </div>
+            <textarea
+              rows={8}
+              className="font-mono text-xs"
+              value={csvText}
+              onChange={e => setCsvText(e.target.value)}
+              placeholder="name,category,website,description,email&#10;My Robotics Lab,research_lab,lab.edu,Legged locomotion,prof@lab.edu"
+            />
+            <div className="flex justify-between items-center">
+              <label className="btn btn-secondary btn-sm cursor-pointer">
+                Load .csv File
+                <input
+                  type="file"
+                  accept=".csv,.txt"
+                  className="hidden"
+                  onChange={e => {
+                    const file = e.target.files?.[0];
+                    if (file) file.text().then(setCsvText);
+                  }}
+                />
+              </label>
+              <div className="flex gap-2">
+                <button className="btn btn-secondary btn-sm" onClick={() => setShowCsvModal(false)}>Cancel</button>
+                <button className="btn btn-primary btn-sm" onClick={importCsv} disabled={importingCsv}>
+                  {importingCsv ? 'Importing...' : 'Import Companies'}
+                </button>
+              </div>
             </div>
           </div>
         </div>

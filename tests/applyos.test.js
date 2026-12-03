@@ -191,3 +191,21 @@ test('Settings profile update persists and test-ai succeeds in smart_local mode'
   assert.equal(aiTest.status, 200);
   assert.equal(aiTest.json.ok, true);
 });
+
+test('CSV bulk importer creates companies and contacts and skips duplicates', async () => {
+  const csv = [
+    'name,category,website,description,email',
+    'CSV Demo Robotics,robotics,csvdemo.io,Custom AMRs,hiring@csvdemo.io',
+    'CSV Demo Lab,research_lab,csvlab.edu,Legged control,prof@csvlab.edu',
+    'CSV Demo Robotics,robotics,csvdemo.io,Duplicate row,hiring@csvdemo.io'
+  ].join('\n');
+
+  const r = await api('/api/companies/import-csv', {
+    method: 'POST',
+    body: JSON.stringify({ csvText: csv })
+  });
+  assert.equal(r.status, 201);
+  assert.equal(r.json.imported, 2);
+  assert.equal(r.json.skipped, 1);
+  assert.equal(r.json.contactsAdded, 2);
+});

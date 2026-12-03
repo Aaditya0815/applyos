@@ -7,7 +7,8 @@ const CATEGORY_DESCRIPTIONS = {
   drone: 'unmanned aerial vehicles (UAVs), onboard perception, and flight autonomy',
   defence: 'defense autonomy, tactical robotics, and ruggedized embedded systems',
   aerospace: 'aerospace avionics, GNC, propulsion, and mission-critical flight software',
-  ai_software: 'applied machine learning, real-time computer vision, and systems engineering'
+  ai_software: 'applied machine learning, real-time computer vision, and systems engineering',
+  research_lab: 'academic robotics, autonomous systems, perception, and embedded AI research'
 };
 
 export function getActiveAIProvider() {

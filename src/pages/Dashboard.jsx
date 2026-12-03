@@ -8,6 +8,7 @@ const CATEGORY_COLORS = {
   defence: { bg: 'rgba(239,68,68,0.12)', color: '#EF4444', label: 'Defence' },
   aerospace: { bg: 'rgba(168,85,247,0.12)', color: '#A855F7', label: 'Aerospace' },
   ai_software: { bg: 'rgba(249,115,22,0.12)', color: '#F97316', label: 'AI / Software' },
+  research_lab: { bg: 'rgba(6,182,212,0.12)', color: '#06B6D4', label: 'Research Labs' },
 };
 
 export default function Dashboard() {
