@@ -1,26 +1,28 @@
-# ApplyOS — Full-Stack Internship Outreach & Pipeline Automation
+# ApplyOS v2 — Local-First Internship Discovery & Cold Outreach Workbench
 
-A full-stack outreach workbench built with **React**, **Express**, **SQLite**, **Anthropic Claude**, **Puppeteer**, and **Gmail OAuth2**. It consolidates company prospecting (58 pre-seeded Indian robotics, drone, aerospace, defense, and AI companies), job scraping, domain-aware resume selection, grounded cold-email drafting, rate-limited Gmail dispatch, and a drag-and-drop Kanban tracker into a single local web app.
+A full-stack internship pipeline built with **React 19**, **Tailwind CSS v4**, **Node.js / Express**, and **SQLite (`better-sqlite3`)**. Works **100% out of the box with zero paid API keys**, and optionally plugs into **Google Gemini**, **Groq**, **Anthropic Claude**, **OpenAI / OpenRouter**, **Local Ollama**, **Apollo.io / Hunter.io**, and **Gmail SMTP / OAuth2**.
 
 ---
 
-## Architecture
+## What Works Out of the Box (Zero API Keys Required)
 
-```text
-React + Tailwind v4 Frontend (Vite :5173)
-  ├── Dashboard   — Daily outreach quotas, pipeline metrics & follow-up alerts
-  ├── Companies   — 5-category target directory + Apollo / Puppeteer contact mining
-  ├── Compose     — Grounded Claude Sonnet email generator (<200 words) + human review
-  ├── Tracker     — 6-column HTML5 drag-and-drop Kanban + 7-day follow-up triggers + CSV export
-  └── Scraper     — Automated Internshala / Unstop listing aggregator (48h node-cron)
-          │
-          ▼  REST API (/api/*)
-Node.js + Express Backend (:3001)
-  ├── SQLite (better-sqlite3) — auto-initialized schema & 58-company seed
-  ├── Anthropic SDK           — grounded prompt + deterministic resume routing
-  ├── Apollo API + Puppeteer  — 3-tier contact discovery with fallback
-  └── Gmail OAuth2            — rate-limited dispatch (default 15/day cap)
-```
+1. **Live Multi-Source Job Aggregator (`Job Feed`)**
+   - Pulls live engineering & internship postings directly from unauthenticated public JSON feeds: **Greenhouse**, **Lever**, **Ashby** (15+ flagship robotics/drone/AI/aerospace boards pre-mapped), **SimplifyJobs GitHub Internships**, **Remotive**, **Arbeitnow**, plus a smart HTTP+Cheerio career-page scanner.
+   - Scores every listing (`0–99% fit`) against your editable candidate profile and lets you jump from any job directly into a tailored cold-email draft.
+
+2. **Fast Contact Intelligence (`Companies`)**
+   - Zero-Puppeteer HTTP + Cheerio website crawler extracting `mailto:`, JSON-LD, and de-obfuscated emails while filtering out image/tracker noise.
+   - Built-in **DNS MX record verification** (identifies Google Workspace, Microsoft 365, Zoho Mail) and automatic ATS board discovery.
+   - Full manual contact CRUD + optional **Apollo.io v1 (`X-Api-Key` / `mixed_people/api_search`)** and **Hunter.io** integration.
+
+3. **Multi-Provider Cold Email Writer (`Compose`)**
+   - **Built-in Smart Local Engine** works offline with zero keys, weaving your verified projects, company focus, and open job listing into `<200`-word engineer-to-engineer notes across 3 distinct angles.
+   - Plug in a free **Google Gemini** or **Groq** key, **Claude**, **OpenAI/OpenRouter**, or local **Ollama** in Settings for custom LLM rewrites.
+   - Automatic category-based resume selection + live PDF uploader (`multer`).
+
+4. **Multi-Mode Delivery + 7-Column Kanban Tracker (`Tracker`)**
+   - Send directly with PDF resume attachments via **Gmail App Password / SMTP** (60-second setup) or **Gmail OAuth2**, OR dispatch via **1-click Gmail Web Compose / `mailto:`** + **Log as Sent**.
+   - 7-column drag-and-drop Kanban (`Not Started → Drafted → Sent → Replied → Interview → Offer → Closed`), notes editor, working **7-day Follow-Up generator & sender**, and CSV export.
 
 ---
 
@@ -30,33 +32,29 @@ Node.js + Express Backend (:3001)
 # 1. Install dependencies
 npm install
 
-# 2. Configure API credentials
+# 2. (Optional) Copy environment template
 cp .env.example .env
 
-# 3. Customize your profile & add PDF resumes under resumes/
-#    Edit: server/config/userProfile.js
-
-# 4. Run frontend (:5173) and backend (:3001) concurrently
+# 3. Start development servers (Vite :5173 + Express API :3001)
 npm run dev
+
+# Or build & serve everything on a single port (:3001)
+npm run build && npm start
+
+# Run automated backend API & service tests
+npm test
 ```
 
-The SQLite database (`data/applyos.db`) is automatically created and seeded on first startup.
+The SQLite database (`data/applyos.db`) auto-initializes, migrates safely, and seeds 70+ robotics, drone, aerospace, defence, and AI companies on first startup.
 
 ---
 
-## Environment Variables (`.env`)
+## Tech Stack
 
-| Variable | Required | Purpose |
-| :--- | :---: | :--- |
-| `ANTHROPIC_API_KEY` | Yes (drafting) | Claude API key for grounded cold-email generation |
-| `APOLLO_API_KEY` | Optional | Contact enrichment (falls back to Puppeteer / role addresses) |
-| `GMAIL_CLIENT_ID` | Optional | Google Cloud OAuth2 client ID for direct Gmail sending |
-| `GMAIL_CLIENT_SECRET` | Optional | Google Cloud OAuth2 client secret |
-| `GMAIL_REFRESH_TOKEN` | Auto | Stored after completing `/auth/gmail/callback` OAuth flow |
-| `PORT` | Optional | Backend port (default `3001`) |
-| `DAILY_EMAIL_LIMIT` | Optional | Safety cap for daily outbound emails (default `15`) |
-
----
+- **Frontend:** React 19, Vite, Tailwind CSS v4, React Router
+- **Backend:** Node.js, Express 5, SQLite (`better-sqlite3`), `node-cron`, `multer`
+- **Data & Intelligence:** Direct ATS JSON APIs (Greenhouse, Lever, Ashby), SimplifyJobs JSON, Remotive, Arbeitnow, Axios + Cheerio, Node `dns/promises` MX verification
+- **AI & Delivery:** Built-in Smart Grounded Engine, Gemini, Groq, Anthropic Claude, OpenAI/OpenRouter, Ollama, Nodemailer (SMTP / Gmail App Password / Gmail OAuth2)
 
 ## License
 

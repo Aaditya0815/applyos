@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import path from 'path';
+import fs from 'fs';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import { seedDatabase } from './db/seed.js';
@@ -27,7 +28,7 @@ app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 
-// Serve resume files
+// Serve resume PDFs
 app.use('/resumes', express.static(path.join(__dirname, '..', 'resumes')));
 
 // API Routes
@@ -42,27 +43,40 @@ app.use('/auth', authRouter);
 
 // Health check
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+  res.json({ status: 'ok', version: '2.0.0', timestamp: new Date().toISOString() });
 });
+
+// Serve built React frontend in production (`npm run build && npm start`)
+const distDir = path.join(__dirname, '..', 'dist');
+if (fs.existsSync(distDir)) {
+  app.use(express.static(distDir));
+  app.get(/^(?!\/(api|auth|resumes)\b).*/, (req, res) => {
+    res.sendFile(path.join(distDir, 'index.html'));
+  });
+}
 
 // Error handling middleware
 app.use((err, req, res, next) => {
   console.error(`[ERROR] ${new Date().toISOString()} — ${err.message}`);
-  console.error(err.stack);
-  res.status(500).json({ 
+  res.status(err.status || 500).json({
     error: err.message || 'Internal server error',
     timestamp: new Date().toISOString()
   });
 });
 
-// Seed database and start server
+// Initialize DB seed
 seedDatabase();
-startScheduler();
 
-app.listen(PORT, () => {
-  console.log(`\n🚀 ApplyOS Server running on http://localhost:${PORT}`);
-  console.log(`📊 Database initialized with company data`);
-  console.log(`⏰ Job scraper scheduler started\n`);
-});
+// Only start cron & HTTP listener outside automated test imports
+if (process.env.NODE_ENV !== 'test') {
+  startScheduler();
+  app.listen(PORT, () => {
+    console.log(`\n🚀 ApplyOS v2 Server running on http://localhost:${PORT}`);
+    if (fs.existsSync(distDir)) {
+      console.log(`🖥️  Serving production UI at http://localhost:${PORT}`);
+    }
+    console.log(`📊 SQLite database synced & ready\n`);
+  });
+}
 
 export default app;
